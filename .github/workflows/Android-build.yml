@@ -1,1 +1,32 @@
+name: Generate Android Upload Key
+
+on:
+  workflow_dispatch:
+
+jobs:
+  generate-key:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Generate signing key
+        env:
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          keytool -genkeypair \
+            -keystore upload-key.jks \
+            -storetype PKCS12 \
+            -alias jonahsgames \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass "$KEY_PASSWORD" \
+            -keypass "$KEY_PASSWORD" \
+            -dname "CN=Jonahs Games, O=Jonahs Games, C=GB"
+
+      - name: Save signing key
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-upload-key
+          path: upload-key.jks
+          retention-days: 1
 
